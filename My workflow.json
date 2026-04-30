@@ -1,0 +1,128 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "685e22e6-360a-466b-9571-e52c670b4dd9",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "12014c7a-1539-4d2f-922f-90839f4e5f9e",
+      "name": "Webhook",
+      "webhookId": "685e22e6-360a-466b-9571-e52c670b4dd9"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-flash-latest",
+          "mode": "list",
+          "cachedResultName": "models/gemini-flash-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Sen bir iş süreçleri ve BPMN 2.0 uzmanısın. Sana verilen metni analiz edip geçerli bir BPMN 2.0 XML kodu üreteceksin. Hiçbir açıklama yapma, sadece kodu gönder. {{ $json.body.record.girilen_metin }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d622f5c5-0fa4-40df-b6aa-5ac539e9d0d7",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "QCRSmB9hUAk5JVE6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "is_surecleri",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $('Webhook').item.json.body.record.id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "bpmn_ciktisi",
+              "fieldValue": "={{ $json.content.parts[0].text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        560,
+        0
+      ],
+      "id": "6de34884-2365-4585-a403-992ebe6685e1",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "ohXGWnEp5XaB19iz",
+          "name": "Supabase account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e03c62fd-a609-4a24-a9d9-45ccb8f061dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "86809ea9e7691caa78cfa04c7bfa01562dc67f57ded0175bdb45b7737c06575e"
+  },
+  "id": "cR8vnVbWZ9xDgKLF",
+  "tags": []
+}
